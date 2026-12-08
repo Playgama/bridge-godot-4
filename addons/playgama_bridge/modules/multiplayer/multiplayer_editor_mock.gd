@@ -19,6 +19,7 @@ var region : get = _region_getter
 var room : get = _room_getter
 var players : get = _players_getter
 var is_invite_supported : get = _is_invite_supported_getter
+var is_invite_link_supported : get = _is_invite_link_supported_getter
 var launch_room_id : get = _launch_room_id_getter
 var sync_state : get = _sync_state_getter
 var last_error : get = _last_error_getter
@@ -55,6 +56,9 @@ func _players_getter():
 	return []
 
 func _is_invite_supported_getter():
+	return false
+
+func _is_invite_link_supported_getter():
 	return false
 
 func _launch_room_id_getter():
@@ -98,6 +102,10 @@ func get_regions(callback = null):
 func invite_to_room(options = null, callback = null):
 	if callback != null:
 		callback.call(false)
+
+func get_invite_link(callback = null):
+	if callback != null:
+		callback.call(false, null)
 
 func leave_room():
 	pass

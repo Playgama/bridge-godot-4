@@ -21,6 +21,7 @@ var region : get = _region_getter
 var room : get = _room_getter
 var players : get = _players_getter
 var is_invite_supported : get = _is_invite_supported_getter
+var is_invite_link_supported : get = _is_invite_link_supported_getter
 var launch_room_id : get = _launch_room_id_getter
 var sync_state : get = _sync_state_getter
 # Error code of the last failed request, e.g. MULTIPLAYER_ROOM_FULL; null after a success.
@@ -61,6 +62,9 @@ func _players_getter():
 
 func _is_invite_supported_getter():
 	return _js_multiplayer.isInviteSupported
+
+func _is_invite_link_supported_getter():
+	return _js_multiplayer.isInviteLinkSupported
 
 # The room code from the invite link the game was opened with, null otherwise.
 func _launch_room_id_getter():
@@ -114,6 +118,9 @@ var _js_get_regions_catch = JavaScriptBridge.create_callback(self._on_js_get_reg
 var _invite_to_room_callback = null
 var _js_invite_to_room_then = JavaScriptBridge.create_callback(self._on_js_invite_to_room_then)
 var _js_invite_to_room_catch = JavaScriptBridge.create_callback(self._on_js_invite_to_room_catch)
+var _get_invite_link_callback = null
+var _js_get_invite_link_then = JavaScriptBridge.create_callback(self._on_js_get_invite_link_then)
+var _js_get_invite_link_catch = JavaScriptBridge.create_callback(self._on_js_get_invite_link_catch)
 
 
 # The callback receives (success, room_id).
@@ -204,6 +211,16 @@ func invite_to_room(options = null, callback = null):
 		promise = _js_multiplayer.inviteToRoom()
 
 	promise.then(_js_invite_to_room_then).catch(_js_invite_to_room_catch)
+
+# The callback receives (success, link): a link to the current room to share in any way.
+func get_invite_link(callback = null):
+	if _get_invite_link_callback != null:
+		return
+
+	_get_invite_link_callback = callback
+	_last_error = null
+
+	_js_multiplayer.getInviteLink().then(_js_get_invite_link_then).catch(_js_get_invite_link_catch)
 
 func leave_room():
 	_js_multiplayer.leaveRoom()
@@ -364,6 +381,17 @@ func _on_js_invite_to_room_catch(args):
 	if _invite_to_room_callback != null:
 		_invite_to_room_callback.call(false)
 		_invite_to_room_callback = null
+
+func _on_js_get_invite_link_then(args):
+	if _get_invite_link_callback != null:
+		_get_invite_link_callback.call(true, args[0])
+		_get_invite_link_callback = null
+
+func _on_js_get_invite_link_catch(args):
+	_last_error = _get_error_code(args[0])
+	if _get_invite_link_callback != null:
+		_get_invite_link_callback.call(false, null)
+		_get_invite_link_callback = null
 
 
 func _update_cache():
